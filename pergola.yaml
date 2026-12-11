@@ -1,0 +1,40 @@
+version: v1
+
+components:
+- name: openclaw
+  docker:
+    image: ghcr.io/openclaw/openclaw:2026.12.8
+  args:
+  - node
+  - openclaw.mjs
+  - gateway
+  - --allow-unconfigured
+  - --bind
+  - lan
+  - --port
+  - "18789"
+  user: "1000:1000"
+  ports:
+  - 18789
+  ingresses:
+  - host: gateway
+    path: /
+    port: 18789
+  storage:
+  - name: data
+    path: /home/node/.openclaw
+    size: 10Gi
+  files:
+  - path: /home/node/.openclaw/.env
+    config-ref: .env
+    content: |
+      # OpenClaw Environment Variables
+      # Provider API keys, e.g. ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY,
+      # OPENROUTER_API_KEY, and channel tokens like TELEGRAM_BOT_TOKEN.
+      # For details, see:
+      # https://github.com/openclaw/openclaw/blob/main/docs/help/environment.md
+      #
+
+  env:
+  - name: OPENCLAW_GATEWAY_TOKEN
+    config-ref: OPENCLAW_GATEWAY_TOKEN
