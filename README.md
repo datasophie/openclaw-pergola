@@ -90,21 +90,28 @@ pergola list components -p $PROJECT_ID -s dev
 
 ---
 ### 7. Initialize OpenClaw
-Set the Gateway's public URL, so the Control UI accepts requests from your browser. Then restart the Gateway:
+Set the Gateway's public URL, so the Control UI accepts requests from your browser, and trust Pergola's ingress proxies, so the Gateway accepts requests forwarded by them. Then restart the Gateway:
 ```sh
 pergola exec openclaw -p $PROJECT_ID -s dev -- \
   openclaw config set gateway.mode local
 pergola exec openclaw -p $PROJECT_ID -s dev -- \
   openclaw config set gateway.publicOrigin https://<your_openclaw_url>
+pergola exec openclaw -p $PROJECT_ID -s dev -- \
+  openclaw config set gateway.trustedProxies '["10.100.0.0/16"]'
+pergola exec openclaw -p $PROJECT_ID -s dev -- \
+  openclaw config set logging.file /tmp/openclaw/openclaw.log
 
 pergola restart component openclaw -p $PROJECT_ID -s dev
 ```
 Use the exact URL from step 6, with `https://` and the host, but no path and no trailing `/`.
+Without `gateway.trustedProxies` the browser gets the error `proxy_attribution_required`.
+OpenClaw refuses to write its log files below the storage mount, because the mount directory is group-writable. `logging.file` moves the log file to `/tmp`, otherwise every command prints `log directory unavailable`. The file is lost on restart. The Gateway output stays available in the Pergola stage logs.
 
 Then run OpenClaw's onboarding to choose your model, agent and channels:
 ```sh
 pergola exec openclaw -p $PROJECT_ID -s dev -- openclaw onboard
 ```
+If onboarding reports that OpenClaw state is undergoing offline maintenance, the Gateway is still starting up. Wait a minute and run it again.
 
 ---
 ### 8. Pair your browser
