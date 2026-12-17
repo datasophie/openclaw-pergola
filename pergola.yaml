@@ -23,7 +23,7 @@ components:
   storage:
   - name: data
     path: /home/node/.openclaw
-    size: 10Gi
+    size: 8Gi
   files:
   - path: /home/node/.openclaw/.env
     config-ref: .env

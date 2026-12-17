@@ -43,6 +43,7 @@ You can create as many Stages as you wish.
 ---
 ### 4. Set environment variable `OPENCLAW_GATEWAY_TOKEN`
 The Gateway is reachable via a public URL, so you need this token to authenticate with it when you access the Control UI or the API. Without the token, the Gateway does not start.
+
 Generate a random secret and bind it to your Stage:
 ```sh
 # Generate a random token
@@ -97,14 +98,16 @@ pergola exec openclaw -p $PROJECT_ID -s dev -- \
 pergola exec openclaw -p $PROJECT_ID -s dev -- \
   openclaw config set gateway.publicOrigin https://<your_openclaw_url>
 pergola exec openclaw -p $PROJECT_ID -s dev -- \
-  openclaw config set gateway.trustedProxies '["10.100.0.0/16"]'
+  openclaw config set gateway.trustedProxies '["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16"]'
 pergola exec openclaw -p $PROJECT_ID -s dev -- \
   openclaw config set logging.file /tmp/openclaw/openclaw.log
 
 pergola restart component openclaw -p $PROJECT_ID -s dev
 ```
 Use the exact URL from step 6, with `https://` and the host, but no path and no trailing `/`.
+
 Without `gateway.trustedProxies` the browser gets the error `proxy_attribution_required`.
+
 OpenClaw refuses to write its log files below the storage mount, because the mount directory is group-writable. `logging.file` moves the log file to `/tmp`, otherwise every command prints `log directory unavailable`. The file is lost on restart. The Gateway output stays available in the Pergola stage logs.
 
 Then run OpenClaw's onboarding to choose your model, agent and channels:
